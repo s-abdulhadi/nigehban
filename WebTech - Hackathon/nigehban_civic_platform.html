@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#07111F;--navy2:#0d1e30;--navy3:#112236;
+  --cyan:#00D4FF;--cyan2:#00bfe8;--cyan3:rgba(0,212,255,0.12);
+  --success:#22C55E;--warn:#F59E0B;--critical:#EF4444;--neutral:#F8FAFC;
+  --text:#e8f0f8;--text2:#8fafc8;--text3:#4a6a84;
+  --card:rgba(255,255,255,0.04);--card-border:rgba(0,212,255,0.1);
+  --font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+  --r:12px;--r2:20px;
+}
+html{scroll-behavior:smooth;background:var(--navy)}
+body{font-family:var(--font-body);color:var(--text);background:var(--navy);overflow-x:hidden;min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;background:rgba(7,17,31,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--card-border)}
+.logo{font-family:var(--font-head);font-size:1.25rem;font-weight:800;letter-spacing:0.04em;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse-dot 2s ease-in-out infinite}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:0.85rem;font-weight:500;color:var(--text2);text-decoration:none;letter-spacing:0.03em;transition:color 0.2s}
+.nav-links a:hover{color:var(--cyan)}
+.nav-cta{background:var(--cyan);color:var(--navy);font-family:var(--font-body);font-size:0.83rem;font-weight:600;border:none;border-radius:8px;padding:8px 18px;cursor:pointer;transition:all 0.2s}
+.nav-cta:hover{background:var(--cyan2);transform:translateY(-1px)}
+
+/* HERO */
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.hero-map{position:absolute;inset:0;z-index:0}
+#city-canvas{width:100%;height:100%;display:block}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(7,17,31,0.35) 0%,rgba(7,17,31,0.6) 60%,rgba(7,17,31,1) 100%);z-index:1}
+.hero-content{position:relative;z-index:2;text-align:center;padding:2rem;max-width:780px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--cyan3);border:1px solid rgba(0,212,255,0.3);border-radius:100px;padding:6px 16px;font-size:0.78rem;font-weight:500;color:var(--cyan);letter-spacing:0.04em;margin-bottom:2rem}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse-dot 1.5s ease-in-out infinite}
+h1{font-family:var(--font-head);font-size:clamp(2.4rem,5.5vw,4rem);font-weight:800;line-height:1.1;letter-spacing:-0.02em;margin-bottom:1.25rem}
+h1 span{color:var(--cyan)}
+.hero-sub{font-size:1.05rem;color:var(--text2);line-height:1.65;max-width:520px;margin:0 auto 2.5rem}
+.hero-ctas{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--cyan);color:var(--navy);font-family:var(--font-body);font-size:0.9rem;font-weight:600;border:none;border-radius:10px;padding:14px 28px;cursor:pointer;transition:all 0.25s;letter-spacing:0.02em}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,212,255,0.35)}
+.btn-secondary{background:transparent;color:var(--text);font-family:var(--font-body);font-size:0.9rem;font-weight:500;border:1px solid rgba(255,255,255,0.2);border-radius:10px;padding:14px 28px;cursor:pointer;transition:all 0.25s}
+.btn-secondary:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* STATS STRIP */
+.stats-strip{position:relative;z-index:3;background:rgba(13,30,48,0.9);border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);padding:1.5rem 0}
+.stats-inner{max-width:1100px;margin:0 auto;padding:0 2rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.stat-item{text-align:center;padding:1rem}
+.stat-num{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--cyan);line-height:1}
+.stat-label{font-size:0.8rem;color:var(--text2);margin-top:6px;letter-spacing:0.03em}
+.stat-sub{font-size:0.7rem;color:var(--text3);margin-top:3px}
+
+/* SECTIONS */
+section{padding:5rem 2rem}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-tag{display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;color:var(--cyan);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--cyan);border-radius:2px}
+h2{font-family:var(--font-head);font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;line-height:1.2;margin-bottom:1rem}
+.section-desc{font-size:1rem;color:var(--text2);line-height:1.7;max-width:520px;margin-bottom:3rem}
+
+/* MAP SECTION */
+.map-section{background:var(--navy2)}
+.map-wrapper{border-radius:var(--r2);border:1px solid var(--card-border);overflow:hidden;background:var(--navy3);position:relative}
+#heatmap-canvas{width:100%;height:420px;display:block;cursor:crosshair}
+.map-filters{display:flex;gap:8px;padding:1rem 1.25rem;border-bottom:1px solid var(--card-border);background:rgba(7,17,31,0.7)}
+.filter-btn{font-family:var(--font-body);font-size:0.78rem;font-weight:600;padding:6px 14px;border-radius:100px;border:1px solid var(--card-border);background:transparent;color:var(--text2);cursor:pointer;transition:all 0.2s;letter-spacing:0.03em}
+.filter-btn.active,.filter-btn:hover{background:var(--cyan3);border-color:var(--cyan);color:var(--cyan)}
+.map-legend{display:flex;gap:1.5rem;padding:0.75rem 1.25rem;border-top:1px solid var(--card-border);background:rgba(7,17,31,0.5);flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--text2)}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+.area-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);padding:1.5rem;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden}
+.area-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r2) var(--r2) 0 0;transition:opacity 0.3s}
+.area-card.critical::before{background:var(--critical)}
+.area-card.warn::before{background:var(--warn)}
+.area-card.ok::before{background:var(--success)}
+.area-card:hover{border-color:rgba(0,212,255,0.3);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,0.3)}
+.area-name{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.area-type{font-size:0.78rem;color:var(--text2);margin-bottom:1rem}
+.risk-bar-wrap{background:rgba(255,255,255,0.06);border-radius:100px;height:6px;overflow:hidden;margin-bottom:8px}
+.risk-bar{height:100%;border-radius:100px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.risk-label{display:flex;justify-content:space-between;font-size:0.78rem}
+.risk-pct{font-weight:700;font-family:var(--font-head)}
+
+/* REPORT WIZARD */
+.report-section{background:var(--navy)}
+.wizard-wrap{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);overflow:hidden}
+.wizard-steps-bar{display:flex;padding:1.25rem 1.5rem;border-bottom:1px solid var(--card-border);gap:4px}
+.step-pip{flex:1;height:4px;border-radius:100px;background:rgba(255,255,255,0.08);transition:all 0.4s}
+.step-pip.done{background:var(--cyan)}
+.step-pip.active{background:var(--cyan);opacity:0.5}
+.wizard-body{padding:2rem 1.75rem}
+.wizard-title{font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:6px}
+.wizard-sub{font-size:0.85rem;color:var(--text2);margin-bottom:1.75rem}
+.issue-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.issue-card{border:1px solid var(--card-border);border-radius:var(--r);padding:1.25rem 1rem;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(255,255,255,0.02)}
+.issue-card:hover,.issue-card.selected{border-color:var(--cyan);background:var(--cyan3)}
+.issue-icon{font-size:1.75rem;margin-bottom:8px;display:block}
+.issue-label{font-size:0.82rem;font-weight:600;color:var(--text)}
+.wizard-footer{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.75rem;border-top:1px solid var(--card-border);background:rgba(7,17,31,0.4)}
+.btn-back{background:transparent;color:var(--text2);border:none;cursor:pointer;font-size:0.85rem;font-family:var(--font-body)}
+.btn-next{background:var(--cyan);color:var(--navy);border:none;border-radius:8px;padding:10px 22px;font-size:0.85rem;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all 0.2s}
+.btn-next:hover{background:var(--cyan2)}
+.photo-drop{border:2px dashed rgba(0,212,255,0.3);border-radius:var(--r);padding:2.5rem 1rem;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(0,212,255,0.02);margin-bottom:1rem}
+.photo-drop:hover{border-color:var(--cyan);background:var(--cyan3)}
+.photo-drop-icon{font-size:2rem;margin-bottom:10px;display:block}
+.photo-drop-text{font-size:0.85rem;color:var(--text2)}
+.location-preview{background:var(--navy2);border-radius:var(--r);height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:1rem}
+.location-pin{font-size:2rem;animation:pin-bounce 2s ease-in-out infinite}
+.location-label{font-size:0.82rem;color:var(--text2);text-align:center;margin-top:0.5rem}
+textarea.desc-input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--card-border);border-radius:var(--r);padding:0.875rem 1rem;color:var(--text);font-family:var(--font-body);font-size:0.9rem;resize:none;min-height:120px;transition:border-color 0.2s}
+textarea.desc-input:focus{outline:none;border-color:var(--cyan)}
+.review-row{display:flex;justify-content:space-between;padding:0.875rem 0;border-bottom:1px solid var(--card-border);font-size:0.875rem}
+.review-key{color:var(--text2)}
+.review-val{font-weight:500;text-align:right}
+.success-state{text-align:center;padding:1.5rem 0}
+.success-ripple{width:80px;height:80px;border-radius:50%;background:rgba(34,197,94,0.15);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 1.25rem;font-size:2rem;animation:ripple-success 0.6s ease-out}
+
+/* FLOOD PREDICTION */
+.flood-section{background:var(--navy2)}
+.flood-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+.flood-map-wrap{border-radius:var(--r2);border:1px solid var(--card-border);overflow:hidden}
+#flood-canvas{width:100%;height:360px;display:block}
+.flood-cards{display:flex;flex-direction:column;gap:1rem}
+.flood-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);padding:1.25rem 1.5rem;cursor:pointer;transition:all 0.2s}
+.flood-card:hover{border-color:rgba(0,212,255,0.25);transform:translateX(4px)}
+.flood-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem}
+.flood-area{font-family:var(--font-head);font-size:0.95rem;font-weight:700}
+.flood-badge{font-size:0.72rem;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:0.04em}
+.badge-critical{background:rgba(239,68,68,0.15);color:var(--critical);border:1px solid rgba(239,68,68,0.3)}
+.badge-high{background:rgba(245,158,11,0.15);color:var(--warn);border:1px solid rgba(245,158,11,0.3)}
+.badge-med{background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.3)}
+.flood-pct{font-family:var(--font-head);font-size:2rem;font-weight:800;margin-bottom:2px}
+.flood-factors{font-size:0.72rem;color:var(--text3);line-height:1.6}
+.flood-factor-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.factor-tag{font-size:0.7rem;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.05);color:var(--text2);border:1px solid rgba(255,255,255,0.08)}
+
+/* AUTHORITY DASH */
+.authority-section{background:var(--navy)}
+.dash-wrap{background:var(--navy2);border:1px solid var(--card-border);border-radius:var(--r2);overflow:hidden}
+.dash-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--card-border);display:flex;align-items:center;justify-content:space-between}
+.dash-title{font-family:var(--font-head);font-size:1rem;font-weight:700}
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;min-height:360px}
+.dash-map-side{position:relative;border-right:1px solid var(--card-border)}
+#dash-canvas{width:100%;height:340px;display:block}
+.dash-metrics{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--card-border)}
+.metric-row{padding:1rem 1.25rem;border-bottom:1px solid var(--card-border)}
+.metric-label{font-size:0.72rem;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:4px}
+.metric-val{font-family:var(--font-head);font-size:1.35rem;font-weight:700}
+.metric-change{font-size:0.72rem;margin-top:2px}
+.up{color:var(--success)}.dn{color:var(--critical)}
+
+/* VERIFICATION */
+.verify-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);padding:1.5rem;max-width:480px}
+.verify-img{width:100%;height:140px;background:linear-gradient(135deg,var(--navy2),var(--navy3));border-radius:var(--r);margin-bottom:1rem;display:flex;align-items:center;justify-content:center;font-size:2.5rem;border:1px solid var(--card-border)}
+.verify-report-title{font-family:var(--font-head);font-weight:700;margin-bottom:4px}
+.verify-meta{font-size:0.78rem;color:var(--text2);margin-bottom:1.25rem}
+.verify-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-btn{border-radius:10px;padding:12px;font-size:0.82rem;font-weight:600;cursor:pointer;font-family:var(--font-body);border:1px solid;transition:all 0.2s}
+.v-confirm{background:rgba(34,197,94,0.1);border-color:var(--success);color:var(--success)}
+.v-confirm:hover{background:rgba(34,197,94,0.2)}
+.v-deny{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.4);color:var(--critical)}
+.v-deny:hover{background:rgba(239,68,68,0.15)}
+.verify-count{display:flex;align-items:center;gap:8px;margin-top:1rem;font-size:0.8rem;color:var(--text2)}
+.verify-avatars{display:flex}
+.v-avatar{width:24px;height:24px;border-radius:50%;background:var(--cyan3);border:2px solid var(--navy2);margin-left:-6px;font-size:0.55rem;display:flex;align-items:center;justify-content:center;color:var(--cyan);font-weight:700}
+.v-avatar:first-child{margin-left:0}
+
+/* REPUTATION */
+.rep-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.rep-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);padding:1.25rem;text-align:center}
+.rep-icon{font-size:2rem;margin-bottom:10px;display:block}
+.rep-level{font-family:var(--font-head);font-size:0.95rem;font-weight:700;margin-bottom:4px}
+.rep-desc{font-size:0.72rem;color:var(--text2);line-height:1.5}
+.rep-bar{height:3px;border-radius:100px;margin-top:10px}
+
+/* REPORT DETAILS */
+.detail-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--r2);overflow:hidden}
+.detail-img{width:100%;height:200px;background:linear-gradient(135deg,var(--navy2),#0a1f35);display:flex;align-items:center;justify-content:center;font-size:3rem}
+.detail-body{padding:1.5rem}
+.detail-status-track{display:flex;align-items:center;justify-content:space-between;padding:1rem 0;position:relative;margin-bottom:1rem}
+.track-step{display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1}
+.track-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem}
+.track-dot.done{background:var(--success);color:var(--navy)}
+.track-dot.active{background:var(--cyan);color:var(--navy);box-shadow:0 0 12px rgba(0,212,255,0.5)}
+.track-dot.pending{background:rgba(255,255,255,0.06);border:1px solid var(--card-border);color:var(--text3)}
+.track-label{font-size:0.65rem;color:var(--text2);text-align:center}
+.track-line{position:absolute;top:14px;left:14%;right:14%;height:2px;background:var(--card-border);z-index:0}
+.track-line-fill{position:absolute;top:14px;left:14%;height:2px;background:var(--success);z-index:0;transition:width 1s}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(7,17,31,0.95);backdrop-filter:blur(20px);border-top:1px solid var(--card-border);display:flex;padding:0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom));justify-content:space-around;align-items:center}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 16px;border-radius:10px;transition:all 0.2s;font-size:0.6rem;color:var(--text3)}
+.nav-item.active{color:var(--cyan)}
+.nav-item-icon{font-size:1.25rem;line-height:1}
+.nav-item-fab{background:var(--cyan);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 6px 20px rgba(0,212,255,0.4);margin-bottom:2px;transition:transform 0.2s}
+.nav-item-fab:hover{transform:scale(1.08)}
+
+/* ANIMATIONS */
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(1.3)}}
+@keyframes pin-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ripple-success{0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fade-up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes counter-tick{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fade-up 0.6s ease-out both}
+
+/* RESPONSIVE */
+@media(max-width:720px){
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .flood-grid{grid-template-columns:1fr}
+  .dash-grid{grid-template-columns:1fr}
+  .rep-grid{grid-template-columns:repeat(2,1fr)}
+  .issue-cards{grid-template-columns:1fr}
+  .nav-links{display:none}
+  h2{font-size:1.6rem}
+}
+/* SCROLL SECTIONS */
+.page-section{display:none}
+.page-section.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span class="logo-dot"></span>نگہبان &nbsp;NIGEHBAN</div>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showSection('home')">Home</a></li>
+    <li><a href="#" onclick="showSection('map')">Live Map</a></li>
+    <li><a href="#" onclick="showSection('flood')">Flood Prediction</a></li>
+    <li><a href="#" onclick="showSection('authority')">Authority</a></li>
+  </ul>
+  <button class="nav-cta" onclick="showSection('report')">Report an Issue</button>
+</nav>
+
+<!-- ======== HOME ======== -->
+<div id="section-home" class="page-section active">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-map"><canvas id="city-canvas"></canvas></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content fade-up">
+      <div class="hero-badge"><span class="live-dot"></span>92 Active Alerts Across Karachi</div>
+      <h1>Building a safer,<br/>smarter <span>Karachi</span>—<br/>together.</h1>
+      <p class="hero-sub">Report water shortages, monitor flood risks, and help your city respond faster. Every citizen is a guardian.</p>
+      <div class="hero-ctas">
+        <button class="btn-primary" onclick="showSection('report')">Report an Issue</button>
+        <button class="btn-secondary" onclick="showSection('map')">Explore Live Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div class="stats-strip">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <div class="stat-num" data-target="1238" data-suffix="">0</div>
+        <div class="stat-label">Reports Submitted</div>
+        <div class="stat-sub">↑ 42 today</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-target="842" data-suffix="">0</div>
+        <div class="stat-label">Issues Resolved</div>
+        <div class="stat-sub">68% resolution rate</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-target="92" data-suffix="">0</div>
+        <div class="stat-label">Active Flood Alerts</div>
+        <div class="stat-sub">5 critical zones</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-target="76" data-suffix="%">0</div>
+        <div class="stat-label">Verified Reports</div>
+        <div class="stat-sub">Crowdsourced trust</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRENDING AREAS -->
+  <section>
+    <div class="section-inner">
+      <div class="section-tag">Trending Now</div>
+      <h2>High-Risk Zones</h2>
+      <p class="section-desc">Real-time community data from across Karachi. Updated every 15 minutes.</p>
+      <div class="cards-grid" id="trending-cards"></div>
+    </div>
+  </section>
+
+</div><!-- /home -->
+
+<!-- ======== MAP ======== -->
+<div id="section-map" class="page-section">
+  <section class="map-section" style="padding-top:5rem">
+    <div class="section-inner">
+      <div class="section-tag">Interactive Heatmap</div>
+      <h2>Live Issue Map</h2>
+      <p class="section-desc">Zoom, filter, and explore reported issues across Karachi in real-time.</p>
+      <div class="map-wrapper">
+        <div class="map-filters">
+          <button class="filter-btn active" onclick="setFilter('all',this)">All Issues</button>
+          <button class="filter-btn" onclick="setFilter('water',this)">💧 Water</button>
+          <button class="filter-btn" onclick="setFilter('flood',this)">🌊 Flood</button>
+          <button class="filter-btn" onclick="setFilter('sewer',this)">🚧 Sewer</button>
+          <button class="filter-btn" onclick="setFilter('road',this)">🛣️ Road</button>
+        </div>
+        <canvas id="heatmap-canvas"></canvas>
+        <div class="map-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#EF4444"></div>Critical</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#F59E0B"></div>High</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#22C55E"></div>Moderate</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#00D4FF"></div>Resolved</div>
+          <div style="margin-left:auto;font-size:0.72rem;color:var(--text3)">Click a hotspot for details</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======== REPORT ======== -->
+<div id="section-report" class="page-section">
+  <section class="report-section" style="padding-top:5rem">
+    <div class="section-inner">
+      <div class="section-tag">Civic Action</div>
+      <h2>Report an Issue</h2>
+      <p class="section-desc">Takes under 20 seconds. Your report triggers real action.</p>
+      <div class="wizard-wrap" id="wizard">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- VERIFICATION -->
+  <section style="padding-top:0">
+    <div class="section-inner">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center">
+        <div>
+          <div class="section-tag">Trust System</div>
+          <h2>Verify, Don't Just Vote</h2>
+          <p class="section-desc">Our verification is human, not algorithmic. Every confirmation matters.</p>
+          <!-- Report Detail Card -->
+          <div class="detail-card">
+            <div class="detail-img">💧</div>
+            <div class="detail-body">
+              <div style="font-family:var(--font-head);font-weight:700;font-size:1.05rem;margin-bottom:4px">Water Shortage — Gulshan-e-Iqbal Block 7</div>
+              <div style="font-size:0.78rem;color:var(--text2);margin-bottom:1.25rem">Reported by Citizen #4821 · 3 hours ago · 14 verifications</div>
+              <div class="track-line"></div>
+              <div class="track-line-fill" style="width:50%"></div>
+              <div class="detail-status-track">
+                <div class="track-step"><div class="track-dot done">✓</div><div class="track-label">Reported</div></div>
+                <div class="track-step"><div class="track-dot done">✓</div><div class="track-label">Verified</div></div>
+                <div class="track-step"><div class="track-dot active">→</div><div class="track-label">Assigned</div></div>
+                <div class="track-step"><div class="track-dot pending">○</div><div class="track-label">Resolved</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="verify-card">
+            <div class="verify-img">🚧</div>
+            <div class="verify-report-title">Sewer Leak — DHA Phase 4, Street 12</div>
+            <div class="verify-meta">Reported 1h ago · Near Defence View · 8 verifications so far</div>
+            <div class="verify-btns">
+              <button class="v-btn v-confirm" onclick="handleVerify(true)">✓ I can confirm this issue</button>
+              <button class="v-btn v-deny" onclick="handleVerify(false)">✕ I cannot verify this issue</button>
+            </div>
+            <div class="verify-count">
+              <div class="verify-avatars" id="verify-avatars">
+                <div class="v-avatar">AK</div>
+                <div class="v-avatar">SA</div>
+                <div class="v-avatar">MR</div>
+                <div class="v-avatar">ZB</div>
+              </div>
+              <span id="verify-text">8 neighbors have weighed in</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPUTATION -->
+  <section style="padding-top:0">
+    <div class="section-inner">
+      <div class="section-tag">Citizen Reputation</div>
+      <h2>Earn Your Rank</h2>
+      <p class="section-desc">Your participation builds trust—and status—in your community.</p>
+      <div class="rep-grid" id="rep-grid"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ======== FLOOD ======== -->
+<div id="section-flood" class="page-section">
+  <section class="flood-section" style="padding-top:5rem">
+    <div class="section-inner">
+      <div class="section-tag">AI-Powered Prediction</div>
+      <h2>Flood Risk Forecast</h2>
+      <p class="section-desc">Machine learning meets community data. Know before the rains arrive.</p>
+      <div class="flood-grid">
+        <div class="flood-map-wrap">
+          <canvas id="flood-canvas"></canvas>
+        </div>
+        <div class="flood-cards" id="flood-cards"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======== AUTHORITY ======== -->
+<div id="section-authority" class="page-section">
+  <section class="authority-section" style="padding-top:5rem">
+    <div class="section-inner">
+      <div class="section-tag">Command Center</div>
+      <h2>Authority Dashboard</h2>
+      <p class="section-desc">A real-time view of the city. Prioritize, assign, and resolve.</p>
+      <div class="dash-wrap">
+        <div class="dash-header">
+          <div class="dash-title">Karachi Operations Center — Live View</div>
+          <div style="display:flex;gap:8px">
+            <div class="live-dot" style="margin-top:5px"></div>
+            <span style="font-size:0.78rem;color:var(--text2)">Live · Updated 2s ago</span>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-map-side"><canvas id="dash-canvas"></canvas></div>
+          <div>
+            <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--card-border)">
+              <div style="font-size:0.72rem;color:var(--text3);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:0.75rem">Priority Queue</div>
+              <div id="priority-queue"></div>
+            </div>
+            <div class="dash-metrics" id="dash-metrics"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nb-home" onclick="showSection('home');setNav('home')">
+    <div class="nav-item-icon">🏙️</div>
+    <span>Home</span>
+  </div>
+  <div class="nav-item" id="nb-map" onclick="showSection('map');setNav('map')">
+    <div class="nav-item-icon">🗺️</div>
+    <span>Map</span>
+  </div>
+  <div class="nav-item" id="nb-report" onclick="showSection('report');setNav('report')">
+    <div class="nav-item-fab">+</div>
+    <span>Report</span>
+  </div>
+  <div class="nav-item" id="nb-flood" onclick="showSection('flood');setNav('flood')">
+    <div class="nav-item-icon">🌊</div>
+    <span>Flood</span>
+  </div>
+  <div class="nav-item" id="nb-authority" onclick="showSection('authority');setNav('authority')">
+    <div class="nav-item-icon">🛡️</div>
+    <span>Authority</span>
+  </div>
+</div>
+
+<script>
+// ── ROUTING ──
+function showSection(id){
+  document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='map')setTimeout(()=>initHeatmap(),100);
+  if(id==='flood')setTimeout(()=>initFloodMap(),100);
+  if(id==='authority')setTimeout(()=>initDashMap(),100);
+}
+function setNav(id){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('nb-'+id)?.classList.add('active');
+}
+
+// ── ANIMATED COUNTERS ──
+function animateCounter(el){
+  const target=parseInt(el.dataset.target);
+  const suffix=el.dataset.suffix||'';
+  let cur=0;const steps=60;const inc=target/steps;
+  const t=setInterval(()=>{cur=Math.min(cur+inc,target);el.textContent=Math.round(cur)+suffix;if(cur>=target)clearInterval(t);},25);
+}
+setTimeout(()=>document.querySelectorAll('[data-target]').forEach(animateCounter),400);
+
+// ── TRENDING CARDS ──
+const areas=[
+  {name:'Gulshan-e-Iqbal',type:'Water Shortage Risk',pct:87,level:'critical',color:'#EF4444'},
+  {name:'DHA Phase 5',type:'Flood Vulnerability',pct:72,level:'warn',color:'#F59E0B'},
+  {name:'Korangi Town',type:'Sewer Overflow Risk',pct:91,level:'critical',color:'#EF4444'},
+  {name:'Lyari',type:'Flash Flood Risk',pct:78,level:'warn',color:'#F59E0B'},
+  {name:'North Karachi',type:'Water Shortage Risk',pct:55,level:'ok',color:'#22C55E'},
+  {name:'Malir',type:'Flood Vulnerability',pct:68,level:'warn',color:'#F59E0B'},
+];
+const tc=document.getElementById('trending-cards');
+areas.forEach(a=>{
+  tc.innerHTML+=`<div class="area-card ${a.level}" onclick="sendPrompt?.('Tell me more about ${a.name} risk level')">
+    <div class="area-name">${a.name}</div>
+    <div class="area-type">${a.type}</div>
+    <div class="risk-bar-wrap"><div class="risk-bar" style="width:${a.pct}%;background:${a.color}"></div></div>
+    <div class="risk-label"><span style="color:${a.color}">${a.type.split(' ')[0]} Risk</span><span class="risk-pct" style="color:${a.color}">${a.pct}%</span></div>
+  </div>`;
+});
+
+// ── REPUTATION ──
+const levels=[
+  {icon:'👁️',level:'Observer',desc:'Just getting started. Exploring the city.',color:'#4a6a84',pct:20},
+  {icon:'✍️',level:'Contributor',desc:'Actively reporting issues in your area.',color:'#00D4FF',pct:45},
+  {icon:'🛡️',level:'Community Guardian',desc:'Trusted voice. High verification accuracy.',color:'#22C55E',pct:70},
+  {icon:'🏆',level:'City Champion',desc:'Top-tier civic leader. City-wide impact.',color:'#F59E0B',pct:100},
+];
+const rg=document.getElementById('rep-grid');
+levels.forEach(l=>{
+  rg.innerHTML+=`<div class="rep-card">
+    <span class="rep-icon">${l.icon}</span>
+    <div class="rep-level">${l.level}</div>
+    <div class="rep-desc">${l.desc}</div>
+    <div class="rep-bar" style="background:linear-gradient(90deg,${l.color} ${l.pct}%, rgba(255,255,255,0.06) ${l.pct}%)"></div>
+  </div>`;
+});
+
+// ── HERO CANVAS ──
+const heroC=document.getElementById('city-canvas');
+function initHero(){
+  const ctx=heroC.getContext('2d');
+  heroC.width=heroC.offsetWidth;heroC.height=heroC.offsetHeight;
+  const W=heroC.width,H=heroC.height;
+  // city grid nodes
+  const nodes=[];
+  for(let i=0;i<60;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*0.3,vy:(Math.random()-.5)*0.3,r:Math.random()*2+1,pulse:Math.random()*Math.PI*2});
+  // hotspots
+  const spots=[
+    {x:W*.3,y:H*.4,r:80,color:'rgba(239,68,68,'},
+    {x:W*.6,y:H*.35,r:60,color:'rgba(245,158,11,'},
+    {x:W*.5,y:H*.6,r:100,color:'rgba(0,212,255,'},
+    {x:W*.2,y:H*.65,r:50,color:'rgba(239,68,68,'},
+    {x:W*.75,y:H*.7,r:70,color:'rgba(245,158,11,'},
+  ];
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // grid lines
+    ctx.strokeStyle='rgba(0,212,255,0.04)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // hotspot glows
+    spots.forEach(s=>{
+      const pulse=0.08+0.05*Math.sin(frame*0.02+s.x);
+      const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*(1+pulse*3));
+      g.addColorStop(0,s.color+(pulse*2).toFixed(2)+')');
+      g.addColorStop(1,s.color+'0)');
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r*(1+pulse*3),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    });
+    // connecting lines
+    nodes.forEach((a,i)=>{nodes.forEach((b,j)=>{if(j<=i)return;const d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){ctx.strokeStyle=`rgba(0,212,255,${0.06*(1-d/120)})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}});});
+    // nodes
+    nodes.forEach(n=>{
+      n.pulse+=0.04;const glow=0.6+0.4*Math.sin(n.pulse);
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,212,255,${glow*0.7})`;ctx.fill();
+      n.x+=n.vx;n.y+=n.vy;
+      if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+    });
+    frame++;requestAnimationFrame(draw);
+  }
+  draw();
+}
+window.addEventListener('load',initHero);
+window.addEventListener('resize',initHero);
+
+// ── HEATMAP ──
+function initHeatmap(){
+  const c=document.getElementById('heatmap-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth;c.height=c.offsetHeight;
+  const W=c.width,H=c.height;
+  const issues={all:[
+    {x:.35,y:.4,type:'flood',color:'rgba(0,212,255,',label:'Korangi — Flood',r:90},
+    {x:.55,y:.3,type:'water',color:'rgba(239,68,68,',label:'Gulshan — Water',r:70},
+    {x:.2,y:.6,type:'sewer',color:'rgba(245,158,11,',label:'Lyari — Sewer',r:80},
+    {x:.7,y:.55,type:'water',color:'rgba(239,68,68,',label:'DHA — Water',r:60},
+    {x:.5,y:.7,type:'road',color:'rgba(245,158,11,',label:'Malir — Road',r:75},
+    {x:.3,y:.2,type:'flood',color:'rgba(0,212,255,',label:'North K — Flood',r:65},
+    {x:.8,y:.25,type:'sewer',color:'rgba(34,197,94,',label:'Clifton — Sewer',r:55},
+  ]};
+  let activeFilter='all',hovered=null;
+  function render(){
+    ctx.clearRect(0,0,W,H);
+    // base grid
+    ctx.fillStyle=`#${window._mapFrame>0?'0d1e30':'0d1e30'}`;ctx.fillRect(0,0,W,H);
+    // street grid
+    ctx.strokeStyle='rgba(0,212,255,0.06)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    issues.all.forEach(is=>{
+      if(activeFilter!=='all'&&is.type!==activeFilter)return;
+      const sx=is.x*W,sy=is.y*H;
+      const pulse=0.12+0.08*Math.sin(Date.now()*0.002+sx);
+      // glow
+      const g=ctx.createRadialGradient(sx,sy,0,sx,sy,is.r*(1+pulse));
+      g.addColorStop(0,is.color+'0.55)');
+      g.addColorStop(0.5,is.color+'0.2)');
+      g.addColorStop(1,is.color+'0)');
+      ctx.beginPath();ctx.arc(sx,sy,is.r*(1+pulse),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      // center dot
+      ctx.beginPath();ctx.arc(sx,sy,8,0,Math.PI*2);
+      ctx.fillStyle=is.color+'1)';ctx.fill();
+      // label on hover
+      if(hovered===is){
+        ctx.fillStyle='rgba(7,17,31,0.9)';ctx.beginPath();
+        ctx.roundRect(sx-60,sy-40,120,28,6);ctx.fill();
+        ctx.fillStyle='#e8f0f8';ctx.font='500 11px DM Sans,sans-serif';
+        ctx.textAlign='center';ctx.fillText(is.label,sx,sy-22);
+      }
+    });
+    requestAnimationFrame(render);
+  }
+  render();
+  c.addEventListener('mousemove',e=>{
+    const rect=c.getBoundingClientRect();const mx=(e.clientX-rect.left)/rect.width;const my=(e.clientY-rect.top)/rect.height;
+    hovered=null;
+    issues.all.forEach(is=>{const d=Math.hypot(is.x-mx,is.y-my);if(d<0.12)hovered=is;});
+  });
+  window.setFilter=(f,btn)=>{
+    activeFilter=f;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+}
+
+// ── FLOOD MAP ──
+const floodZones=[
+  {name:'Gulistan-e-Johar',risk:83,level:'critical',x:.45,y:.35,r:90,reports:12,factors:['12 reports','Monsoon forecast','Low drainage']},
+  {name:'Korangi Town',risk:91,level:'critical',x:.7,y:.55,r:100,reports:18,factors:['18 reports','Historical flooding','Near nullah']},
+  {name:'Lyari Riverbed',risk:75,level:'high',x:.25,y:.6,r:80,reports:9,factors:['9 reports','River proximity','Old infrastructure']},
+  {name:'DHA Phase 8',risk:52,level:'med',x:.75,y:.28,r:65,reports:5,factors:['5 reports','Rainfall forecast','Good drainage']},
+  {name:'North Nazimabad',risk:68,level:'high',x:.3,y:.25,r:70,reports:7,factors:['7 reports','Historical trend','Blocked drains']},
+];
+function initFloodMap(){
+  const c=document.getElementById('flood-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth;c.height=c.offsetHeight;
+  const W=c.width,H=c.height;
+  function riskColor(r){
+    if(r>=80)return'rgba(239,68,68,';
+    if(r>=65)return'rgba(245,158,11,';
+    return'rgba(34,197,94,';
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0a1825';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,212,255,0.05)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    floodZones.forEach(z=>{
+      const sx=z.x*W,sy=z.y*H;
+      const p=0.1+0.07*Math.sin(Date.now()*0.0015+sx);
+      const col=riskColor(z.risk);
+      const g=ctx.createRadialGradient(sx,sy,0,sx,sy,z.r*(1+p));
+      g.addColorStop(0,col+'0.7)');
+      g.addColorStop(0.5,col+'0.3)');
+      g.addColorStop(1,col+'0)');
+      ctx.beginPath();ctx.arc(sx,sy,z.r*(1+p),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.arc(sx,sy,10,0,Math.PI*2);ctx.fillStyle=col+'1)';ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='bold 8px DM Sans,sans-serif';ctx.textAlign='center';
+      ctx.fillText(z.risk+'%',sx,sy+3);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+// Flood cards
+const fc=document.getElementById('flood-cards');
+floodZones.forEach(z=>{
+  const col=z.risk>=80?'critical':z.risk>=65?'high':'med';
+  const hex=z.risk>=80?'#EF4444':z.risk>=65?'#F59E0B':'#22C55E';
+  fc.innerHTML+=`<div class="flood-card" onclick="sendPrompt?.('Explain flood risk factors for ${z.name}')">
+    <div class="flood-card-top">
+      <div class="flood-area">${z.name}</div>
+      <div class="flood-badge badge-${col}">${z.risk>=80?'CRITICAL':z.risk>=65?'HIGH':'MODERATE'}</div>
+    </div>
+    <div class="flood-pct" style="color:${hex}">${z.risk}%</div>
+    <div style="font-size:0.75rem;color:var(--text3);margin-bottom:8px">Flood Risk Score</div>
+    <div class="flood-factor-tags">${z.factors.map(f=>`<span class="factor-tag">${f}</span>`).join('')}</div>
+  </div>`;
+});
+
+// ── AUTHORITY DASH MAP ──
+function initDashMap(){
+  const c=document.getElementById('dash-canvas');if(!c)return;
+  const ctx=c.getContext('2d');
+  c.width=c.offsetWidth;c.height=c.offsetHeight;
+  const W=c.width,H=c.height;
+  const pts=[
+    {x:.4,y:.4,col:'rgba(239,68,68,',label:'P1'},
+    {x:.6,y:.3,col:'rgba(245,158,11,',label:'P2'},
+    {x:.25,y:.65,col:'rgba(239,68,68,',label:'P3'},
+    {x:.7,y:.6,col:'rgba(245,158,11,',label:'P4'},
+    {x:.5,y:.75,col:'rgba(34,197,94,',label:'OK'},
+    {x:.15,y:.3,col:'rgba(34,197,94,',label:'OK'},
+  ];
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0d1e30';ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(0,212,255,0.06)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=35){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=35){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    pts.forEach(p=>{
+      const sx=p.x*W,sy=p.y*H;
+      const pulse=0.1+0.06*Math.sin(Date.now()*0.002+sx);
+      const g=ctx.createRadialGradient(sx,sy,0,sx,sy,45*(1+pulse));
+      g.addColorStop(0,p.col+'0.5)');g.addColorStop(1,p.col+'0)');
+      ctx.beginPath();ctx.arc(sx,sy,45*(1+pulse),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.fillStyle=p.col+'1)';ctx.fill();
+      ctx.fillStyle='#e8f0f8';ctx.font='600 8px DM Sans';ctx.textAlign='center';ctx.fillText(p.label,sx,sy+3);
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+// Priority queue
+const pq=document.getElementById('priority-queue');
+const pItems=[
+  {id:'#2841',area:'Korangi',type:'Flood Risk',level:'critical'},
+  {id:'#2839',area:'Gulshan',type:'Water Shortage',level:'warn'},
+  {id:'#2837',area:'Lyari',type:'Sewer Leak',level:'critical'},
+];
+pItems.forEach(p=>{
+  const col=p.level==='critical'?'var(--critical)':'var(--warn)';
+  pq.innerHTML+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--card-border)">
+    <div style="width:6px;height:6px;border-radius:50%;background:${col};flex-shrink:0"></div>
+    <div style="flex:1"><div style="font-size:0.8rem;font-weight:600">${p.area} — ${p.type}</div><div style="font-size:0.7rem;color:var(--text3)">${p.id}</div></div>
+    <button style="font-size:0.7rem;color:var(--cyan);background:var(--cyan3);border:1px solid var(--card-border);border-radius:6px;padding:3px 10px;cursor:pointer;font-family:var(--font-body)">Assign</button>
+  </div>`;
+});
+// Dash metrics
+const dm=document.getElementById('dash-metrics');
+const metrics=[
+  {label:'Avg. Response Time',val:'4.2h',change:'-12% this week',cls:'up'},
+  {label:'Active Incidents',val:'47',change:'+3 since midnight',cls:'dn'},
+  {label:'Pending Verifications',val:'128',change:'Needs attention',cls:'dn'},
+  {label:'Resolved Today',val:'18',change:'On track',cls:'up'},
+];
+metrics.forEach(m=>{
+  dm.innerHTML+=`<div class="metric-row"><div class="metric-label">${m.label}</div><div class="metric-val">${m.val}</div><div class="metric-change ${m.cls}">${m.change}</div></div>`;
+});
+
+// ── REPORT WIZARD ──
+let wizStep=0,selectedIssue='',descText='';
+const issueTypes=[
+  {icon:'💧',label:'Water Shortage',key:'water'},
+  {icon:'🌊',label:'Flood Risk',key:'flood'},
+  {icon:'🚧',label:'Sewer Leakage',key:'sewer'},
+  {icon:'💡',label:'No Street Light',key:'light'},
+  {icon:'🛣️',label:'Broken Road',key:'road'},
+  {icon:'🗑️',label:'Garbage Overflow',key:'garbage'},
+];
+function renderWizard(){
+  const w=document.getElementById('wizard');
+  const pips=Array.from({length:5},(_,i)=>`<div class="step-pip ${i<wizStep?'done':i===wizStep?'active':''}"></div>`).join('');
+  let body='',footer='';
+  if(wizStep===0){
+    body=`<div class="wizard-title">What's the issue?</div>
+    <div class="wizard-sub">Select a category to get started</div>
+    <div class="issue-cards">${issueTypes.map(t=>`<div class="issue-card${selectedIssue===t.key?' selected':''}" onclick="selectIssue('${t.key}',this)"><span class="issue-icon">${t.icon}</span><div class="issue-label">${t.label}</div></div>`).join('')}</div>`;
+    footer=`<span></span><button class="btn-next" onclick="nextStep()" ${!selectedIssue?'disabled style="opacity:0.4"':''}>Continue →</button>`;
+  }else if(wizStep===1){
+    body=`<div class="wizard-title">Add a photo</div>
+    <div class="wizard-sub">A clear photo increases verification speed by 3×</div>
+    <div class="photo-drop" onclick="fakeUpload()"><span class="photo-drop-icon">📷</span><div class="photo-drop-text">Tap to take a photo or upload from gallery<br/><span style="font-size:0.75rem;color:var(--text3)">JPG, PNG up to 10MB</span></div></div>
+    <div style="font-size:0.8rem;color:var(--text3);text-align:center">or</div>
+    <div style="text-align:center;margin-top:0.75rem"><button class="btn-back" onclick="nextStep()" style="color:var(--cyan)">Skip for now</button></div>`;
+    footer=`<button class="btn-back" onclick="prevStep()">← Back</button><button class="btn-next" onclick="nextStep()">Continue →</button>`;
+  }else if(wizStep===2){
+    body=`<div class="wizard-title">Confirm location</div>
+    <div class="wizard-sub">Your approximate location has been detected</div>
+    <div class="location-preview"><span class="location-pin">📍</span></div>
+    <div class="location-label" style="font-size:0.82rem;color:var(--text2);text-align:center;margin-top:0.5rem">Gulshan-e-Iqbal, Block 13, Karachi &nbsp;·&nbsp; <span style="color:var(--cyan);cursor:pointer">Move pin</span></div>`;
+    footer=`<button class="btn-back" onclick="prevStep()">← Back</button><button class="btn-next" onclick="nextStep()">Continue →</button>`;
+  }else if(wizStep===3){
+    body=`<div class="wizard-title">Describe the issue</div>
+    <div class="wizard-sub">A sentence or two helps authorities respond faster</div>
+    <textarea class="desc-input" placeholder="e.g. Water has been out for 3 days. Affecting 4 apartment buildings on this street." oninput="descText=this.value">${descText}</textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.75rem">
+      ${['No water for 2+ days','Street flooding','Sewer smell','Manhole open'].map(s=>`<span style="font-size:0.75rem;padding:4px 10px;border-radius:100px;background:var(--card);border:1px solid var(--card-border);cursor:pointer;color:var(--text2)" onclick="descText='${s}';document.querySelector('.desc-input').value='${s}'">${s}</span>`).join('')}
+    </div>`;
+    footer=`<button class="btn-back" onclick="prevStep()">← Back</button><button class="btn-next" onclick="nextStep()">Review Report →</button>`;
+  }else if(wizStep===4){
+    const issObj=issueTypes.find(t=>t.key===selectedIssue)||{icon:'📋',label:'Issue'};
+    body=`<div class="wizard-title">Review & Submit</div>
+    <div class="wizard-sub">Confirm the details before sending</div>
+    <div style="background:rgba(255,255,255,0.03);border:1px solid var(--card-border);border-radius:var(--r);overflow:hidden;margin-bottom:1rem">
+      <div class="review-row" style="padding:0.875rem 1rem"><span class="review-key">Type</span><span class="review-val">${issObj.icon} ${issObj.label}</span></div>
+      <div class="review-row" style="padding:0.875rem 1rem"><span class="review-key">Location</span><span class="review-val">Gulshan-e-Iqbal, Block 13</span></div>
+      <div class="review-row" style="padding:0.875rem 1rem;border:none"><span class="review-key">Description</span><span class="review-val" style="max-width:200px">${descText||'No description added'}</span></div>
+    </div>`;
+    footer=`<button class="btn-back" onclick="prevStep()">← Back</button><button class="btn-next" onclick="submitReport()" style="background:var(--success);color:#fff">Submit Report ✓</button>`;
+  }else if(wizStep===5){
+    body=`<div class="success-state">
+      <div class="success-ripple">✓</div>
+      <div style="font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:6px">Report Submitted</div>
+      <div style="font-size:0.85rem;color:var(--text2);margin-bottom:1.25rem">Your report is live. Nearby citizens are being notified to verify.</div>
+      <div style="background:var(--cyan3);border:1px solid rgba(0,212,255,0.2);border-radius:10px;padding:1rem;margin-bottom:1.25rem">
+        <div style="font-size:0.75rem;color:var(--text2)">Report ID</div>
+        <div style="font-family:var(--font-head);font-weight:700;color:var(--cyan)">#${Math.floor(Math.random()*1000+2800)}</div>
+      </div>
+      <button class="btn-primary" onclick="resetWiz()">Report Another Issue</button>
+    </div>`;
+    footer='';
+  }
+  w.innerHTML=`<div class="wizard-steps-bar">${pips}</div><div class="wizard-body">${body}</div>${footer?`<div class="wizard-footer">${footer}</div>`:''}`;
+}
+function selectIssue(key,el){selectedIssue=key;document.querySelectorAll('.issue-card').forEach(c=>c.classList.remove('selected'));el.classList.add('selected');renderWizard();}
+function nextStep(){if(wizStep<5)wizStep++;renderWizard();}
+function prevStep(){if(wizStep>0)wizStep--;renderWizard();}
+function fakeUpload(){nextStep();}
+function submitReport(){wizStep=5;renderWizard();}
+function resetWiz(){wizStep=0;selectedIssue='';descText='';renderWizard();}
+renderWizard();
+
+// ── VERIFY ──
+let verifyCount=8;
+function handleVerify(confirm){
+  verifyCount++;
+  document.getElementById('verify-text').textContent=`${verifyCount} neighbors have weighed in`;
+  const avs=document.getElementById('verify-avatars');
+  const initials=['FH','SR','NA','PK','IM','ZA','BK','TM'];
+  const newAv=document.createElement('div');newAv.className='v-avatar';
+  newAv.textContent=initials[Math.floor(Math.random()*initials.length)];
+  newAv.style.animation='fade-up 0.3s ease-out';
+  avs.appendChild(newAv);
+}
+</script>
+</body>
+</html>
